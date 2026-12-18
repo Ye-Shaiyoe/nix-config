@@ -49,13 +49,15 @@ Konfigurasi personal **NixOS (Flakes)** dengan **Niri** + [Monolith](https://git
 
 ```text
 .
-├── flake.nix                  # Entrypoint flake & definisi host
+├── flake.nix                  # Entrypoint flake, host, Home Manager & devShells
 ├── flake.lock                 # Lockfile versi nixpkgs & inputs
 ├── hosts/
 │   └── nixosbtw/
-│       ├── configuration.nix  # Konfigurasi utama host nixosbtw
+│       ├── configuration.nix  # Konfigurasi spesifik host nixosbtw
 │       └── hardware-configuration.nix
-├── modules/                   # Modul-modul terpisah (opsional untuk pengembangan)
+├── modules/                   # Modul sistem NixOS (boot, desktop, media, virt, packages)
+├── home/
+│   └── akrom/                 # Konfigurasi Home Manager user akrom (git, bash, dll.)
 ├── shells/                    # DevShell per project (NyxaraOS, dll.)
 └── assets/                    # Aset lokal (wallpaper SDDM, dll.)
 ```
