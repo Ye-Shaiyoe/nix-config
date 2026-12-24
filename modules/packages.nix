@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 
 {
   nixpkgs.config.allowUnfree = true;
@@ -6,6 +6,7 @@
   environment.systemPackages = with pkgs; [
     # Terminal & CLI utilities
     vim
+    fish
     hyfetch
     kitty
     git
@@ -25,9 +26,24 @@
     smartmontools
     iotop
     btop
+    lavat
+    gnumake
+    rustup
+    tokei
+
+    # Setup NyxaraOS
+    gcc_multi
+    binutils
+    nasm
+    qemu
+    gdb
 
     # Google Antigravity
-    antigravity-ide-fhs
+    inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-ide
+    inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-cli
+
+    # AI
+    opencode
 
     # Niri utilities
     fuzzel
@@ -46,5 +62,8 @@
     # Produktivitas
     firefox
     arduino-ide
+    mpvpaper
+    gpu-screen-recorder-gtk
+    neovim
   ];
 }
