@@ -1,4 +1,4 @@
-{ lib, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   sddm-astronaut = (pkgs.sddm-astronaut.override {
@@ -16,12 +16,45 @@ let
       cp ${../assets/wallpaper_ku.png} $out/share/sddm/themes/sddm-astronaut-theme/Backgrounds/wallpaper_ku.png
     '';
   });
+
+  niri-direct-session = pkgs.runCommand "niri-direct-session" {
+    passthru.providedSessions = [ "niri-direct" ];
+  } ''
+    mkdir -p $out/share/wayland-sessions
+
+    cat > $out/share/wayland-sessions/niri-direct.desktop <<EOF
+[Desktop Entry]
+Name=Niri (direct)
+Comment=Start Niri directly
+Exec=${pkgs.niri}/bin/niri --session
+Type=Application
+DesktopNames=niri
+EOF
+  '';
 in
 {
-  # KDE Plasma 6 & Niri Wayland compositor
+  # KDE Plasma 6, Niri & DriftWM Wayland compositors
   services.desktopManager.plasma6.enable = true;
   programs.niri.enable = true;
+  programs.driftwm.enable = true;
   programs.dux-shell.enable = false;
+  programs.gpu-screen-recorder.enable = true;
+
+  # Register Niri's systemd user units
+  systemd.packages = [
+    config.programs.niri.package
+  ];
+
+  # Recommended Niri PATH integration on NixOS
+  systemd.user.services.niri.enableDefaultPath = false;
+
+  services.displayManager.sessionPackages = [
+    niri-direct-session
+  ];
+
+  environment.sessionVariables = {
+    XDG_CURRENT_DESKTOP = "niri";
+  };
 
   # SDDM Display Manager
   services.displayManager.sddm = {
@@ -43,6 +76,20 @@ in
     ];
 
   services.displayManager.defaultSession = "plasma";
+
+  # XDG Portal
+  xdg.portal = {
+    enable = true;
+    extraPortals = with pkgs; [
+      xdg-desktop-portal-gnome
+      xdg-desktop-portal-gtk
+    ];
+    config.niri = {
+      default = [ "gnome" "gtk" ];
+      "org.freedesktop.impl.portal.ScreenCast" = [ "gnome" ];
+      "org.freedesktop.impl.portal.Screenshot" = [ "gnome" ];
+    };
+  };
 
   # Intel graphics
   hardware.graphics.enable = true;
