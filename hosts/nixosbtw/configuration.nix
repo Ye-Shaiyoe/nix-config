@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 
 {
   imports = [
@@ -15,6 +15,10 @@
       "libvirtd"
       "networkmanager"
       "dialout"
+    ];
+    shell = pkgs.fish;
+    packages = with pkgs; [
+      tree
     ];
   };
 
