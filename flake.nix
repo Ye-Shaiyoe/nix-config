@@ -1,5 +1,5 @@
 {
-  description = "Akrom's NixOS - Niri + Monolith + Home Manager";
+  description = "Akrom's NixOS - Niri + Monolith + DriftWM + Home Manager";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
@@ -13,16 +13,29 @@
       url = "github:apolloKapa/monolith";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    driftwm = {
+      url = "github:malbiruk/driftwm";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    antigravity-nix = {
+      url = "github:jacopone/antigravity-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, home-manager, monolith, ... }: {
+  outputs = { self, nixpkgs, home-manager, monolith, driftwm, antigravity-nix, ... }@inputs: {
     nixosConfigurations.nixosbtw =
       nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
 
+        specialArgs = { inherit inputs; };
+
         modules = [
           ./hosts/nixosbtw/configuration.nix
           monolith.nixosModules.default
+          driftwm.nixosModules.default
           home-manager.nixosModules.home-manager
 
           {
